@@ -1,0 +1,28 @@
+name: Taller Linux y Windows
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: python -m pip install -r requirements.txt
+      - run: python -c "from workshop.agent.agent import root_agent; assert root_agent.name == 'robots_que_pagan'; print('ADK y herramienta importados')"
+      - run: npm test
+      - name: Preparación Linux
+        if: runner.os == 'Linux'
+        run: bash scripts/00-preparar.sh
+      - name: Preparación Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./scripts/00-preparar.ps1

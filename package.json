@@ -1,0 +1,16 @@
+{
+  "name": "robots-que-pagan-taller",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.17"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env workshop/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "viem": "2.57.2"
+  }
+}

@@ -1,0 +1,13 @@
+import {createPublicClient,http,parseAbi,formatEther,formatUnits} from 'viem';
+import {sepolia} from 'viem/chains';
+import {privateKeyToAccount} from 'viem/accounts';
+import {wallet} from '../workshop/client.mjs';
+const network=process.env.NETWORK||'eip155:11155111';
+if(network!=='eip155:11155111')throw Error('Este comprobador solo admite Ethereum Sepolia');
+const asset=process.env.USDC_ASSET||'0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238';
+if(asset.toLowerCase()!=='0x1c7d4b196cb0c7b01d743fbc6116a902379c7238')throw Error('Contrato USDC distinto del taller');
+const client=createPublicClient({chain:sepolia,transport:http(process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com',{timeout:10000,retryCount:1})});
+if(await client.getChainId()!==11155111)throw Error('RPC de otra red; no continuar');
+const address=privateKeyToAccount(wallet()).address;
+const [eth,usdc]=await Promise.all([client.getBalance({address}),client.readContract({address:asset,abi:parseAbi(['function balanceOf(address) view returns (uint256)']),functionName:'balanceOf',args:[address]})]);
+console.log(JSON.stringify({address,network,ethSepolia:formatEther(eth),usdcSepolia:formatUnits(usdc,6),usdcContract:asset,explorer:'https://sepolia.etherscan.io/address/'+address},null,2));
